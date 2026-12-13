@@ -1,0 +1,75 @@
+!
+! R3 Configuration - VLAN 10/11 SVI Gateway & DHCP Relay Agent
+! Hardware: Cisco 2911 + HWIC-4ESW
+!
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R3
+!
+ip cef
+no ipv6 cef
+!
+! Note: VLAN 10 (LAN10) and VLAN 11 (LAN11) created via vlan database
+!
+interface GigabitEthernet0/0
+ description Link-to-R2
+ ip address 10.0.23.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ no ip address
+ shutdown
+!
+interface GigabitEthernet0/2
+ description Link-to-R1-WAN
+ ip address 10.0.13.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface FastEthernet0/3/0
+ description Access-Port-PC2-VLAN10
+ switchport mode access
+ switchport access vlan 10
+ no shutdown
+!
+interface FastEthernet0/3/1
+ description Access-Port-PC3-VLAN11
+ switchport mode access
+ switchport access vlan 11
+ no shutdown
+!
+interface FastEthernet0/3/2
+!
+interface FastEthernet0/3/3
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan10
+ description Gateway-LAN10
+ ip address 192.168.10.1 255.255.255.0
+ ip helper-address 10.0.13.1
+ no shutdown
+!
+interface Vlan11
+ description Gateway-LAN11
+ ip address 192.168.11.1 255.255.255.0
+ ip helper-address 10.0.13.1
+ no shutdown
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.0.13.1
+!
+line con 0
+line aux 0
+line vty 0 4
+ login
+!
+end

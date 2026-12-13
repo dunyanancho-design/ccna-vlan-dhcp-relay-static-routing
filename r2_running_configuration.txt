@@ -1,0 +1,75 @@
+!
+! R2 Configuration - VLAN 20/21 SVI Gateway & DHCP Relay Agent
+! Hardware: Cisco 2911 + HWIC-4ESW
+!
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R2
+!
+ip cef
+no ipv6 cef
+!
+! Note: VLAN 20 (LAN20) and VLAN 21 (LAN21) created via vlan database
+!
+interface GigabitEthernet0/0
+ description Link-to-R3
+ ip address 10.0.23.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Link-to-R1-WAN
+ ip address 10.0.12.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/2
+ no ip address
+ shutdown
+!
+interface FastEthernet0/3/0
+ description Access-Port-PC0-VLAN20
+ switchport mode access
+ switchport access vlan 20
+ no shutdown
+!
+interface FastEthernet0/3/1
+ description Access-Port-PC1-VLAN21
+ switchport mode access
+ switchport access vlan 21
+ no shutdown
+!
+interface FastEthernet0/3/2
+!
+interface FastEthernet0/3/3
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan20
+ description Gateway-LAN20
+ ip address 192.168.20.1 255.255.255.0
+ ip helper-address 10.0.12.1
+ no shutdown
+!
+interface Vlan21
+ description Gateway-LAN21
+ ip address 192.168.21.1 255.255.255.0
+ ip helper-address 10.0.12.1
+ no shutdown
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 10.0.12.1
+!
+line con 0
+line aux 0
+line vty 0 4
+ login
+!
+end

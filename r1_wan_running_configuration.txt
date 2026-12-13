@@ -1,0 +1,72 @@
+!
+! R1-WAN Configuration - Centralized DHCP Server & Core Static Router
+! Hardware: Cisco 2911
+!
+version 15.1
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname R1-WAN
+!
+ip cef
+no ipv6 cef
+!
+ip dhcp excluded-address 192.168.10.1
+ip dhcp excluded-address 192.168.11.1
+ip dhcp excluded-address 192.168.20.1
+ip dhcp excluded-address 192.168.21.1
+!
+ip dhcp pool VLAN10
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+!
+ip dhcp pool VLAN11
+ network 192.168.11.0 255.255.255.0
+ default-router 192.168.11.1
+!
+ip dhcp pool VLAN20
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+!
+ip dhcp pool VLAN21
+ network 192.168.21.0 255.255.255.0
+ default-router 192.168.21.1
+!
+interface GigabitEthernet0/0
+ description WAN-External-Link
+ ip address 203.0.113.2 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/1
+ description Link-to-R2
+ ip address 10.0.12.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface GigabitEthernet0/2
+ description Link-to-R3
+ ip address 10.0.13.1 255.255.255.252
+ duplex auto
+ speed auto
+ no shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+ip route 192.168.10.0 255.255.255.0 10.0.13.2
+ip route 192.168.11.0 255.255.255.0 10.0.13.2
+ip route 192.168.20.0 255.255.255.0 10.0.12.2
+ip route 192.168.21.0 255.255.255.0 10.0.12.2
+!
+line con 0
+line aux 0
+line vty 0 4
+ login
+!
+end
